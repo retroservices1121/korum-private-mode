@@ -22,8 +22,8 @@ import {
   type LocalRuntimeErrorKind,
   type LocalRuntimeId,
   type LoadProgress,
-} from "@/lib/private/core/local-provider";
-import { TIER_ORDER, type ModelTier } from "@/lib/private/core/model-catalog";
+} from "@korum/private-core/local-provider";
+import { TIER_ORDER, type ModelTier } from "@korum/private-core/model-catalog";
 import {
   BUILTIN_MODEL,
   builtinDescriptor,
@@ -32,13 +32,13 @@ import {
   type BuiltinModelDescriptor,
   type BuiltinStatus,
   type BuiltinVendor,
-} from "@/lib/private/core/provider-policy";
+} from "@korum/private-core/provider-policy";
 import {
   clearFailures,
   pickTier,
   type TierDecision,
   type UnavailableReason,
-} from "@/lib/private/core/tier-policy";
+} from "@korum/private-core/tier-policy";
 
 import { recoverFromCapacityFailure } from "./engine-recovery";
 import { BuiltinSessionCreateError } from "./prompt-api";

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { LocalRuntimeError, type LocalChunk } from "@/lib/private/core/local-provider";
-import { BUILTIN_LANGUAGES, BUILTIN_MODEL, builtinDescriptor } from "@/lib/private/core/provider-policy";
+import { LocalRuntimeError, type LocalChunk } from "@korum/private-core/local-provider";
+import { BUILTIN_LANGUAGES, BUILTIN_MODEL, builtinDescriptor } from "@korum/private-core/provider-policy";
 import { detectAppleFoundation } from "@/lib/private/web/apple-foundation";
 import {
   BuiltinPromptApiProvider,

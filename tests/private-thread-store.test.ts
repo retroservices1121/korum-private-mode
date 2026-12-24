@@ -1,7 +1,7 @@
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { SCHEMA_VERSION, ulid, type LocalMessage, type LocalThread } from "@/lib/private/core/thread-schema";
+import { SCHEMA_VERSION, ulid, type LocalMessage, type LocalThread } from "@korum/private-core/thread-schema";
 import { IndexedDBThreadStore, openPrivateDB } from "@/lib/private/web/thread-store";
 
 function thread(overrides: Partial<LocalThread> = {}): LocalThread {

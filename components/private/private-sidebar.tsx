@@ -5,7 +5,8 @@ import { FileDown, FileJson, PenSquare, Trash2 } from "lucide-react";
 import { StorageStatus } from "@/components/private/storage-status";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
-import type { LocalThread } from "@/lib/private/core/thread-schema";
+import { LICENSES_PATH } from "@korum/private-core/model-licenses";
+import type { LocalThread } from "@korum/private-core/thread-schema";
 import type { PersistState } from "@/lib/private/web/storage-persistence";
 import { cn } from "@/lib/utils";
 
@@ -86,7 +87,12 @@ export function PrivateSidebar({
           </div>
         )}
         <div className="flex items-center justify-end">
-          <ThemeToggle />
+          <span className="flex items-center gap-1">
+            <a href={LICENSES_PATH} className="text-muted-foreground hover:text-foreground text-xs underline-offset-4 hover:underline">
+              Licenses
+            </a>
+            <ThemeToggle />
+          </span>
         </div>
       </div>
     </div>

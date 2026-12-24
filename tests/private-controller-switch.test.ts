@@ -1,8 +1,8 @@
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import type { LocalRuntimeError, LocalRuntimeId } from "@/lib/private/core/local-provider";
-import { builtinDescriptor } from "@/lib/private/core/provider-policy";
+import type { LocalRuntimeError, LocalRuntimeId } from "@korum/private-core/local-provider";
+import { builtinDescriptor } from "@korum/private-core/provider-policy";
 import { PrivateChatController } from "@/lib/private/web/private-chat-controller";
 import { BuiltinPromptApiProvider } from "@/lib/private/web/prompt-api";
 import { IndexedDBThreadStore } from "@/lib/private/web/thread-store";

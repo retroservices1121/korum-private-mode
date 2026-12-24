@@ -3,7 +3,7 @@
  * request: `requestAdapter()` and `storage.estimate()` are local queries.
  */
 
-import type { CapabilityReport } from "@/lib/private/core/local-provider";
+import type { CapabilityReport } from "@korum/private-core/local-provider";
 
 import { isMobileUA, isSafariUA } from "./browser";
 

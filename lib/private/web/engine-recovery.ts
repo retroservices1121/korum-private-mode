@@ -10,8 +10,8 @@
  *   4. no tier left → the unavailable state. Never a remote model.
  */
 
-import type { CapabilityReport } from "@/lib/private/core/local-provider";
-import type { ModelTier } from "@/lib/private/core/model-catalog";
+import type { CapabilityReport } from "@korum/private-core/local-provider";
+import type { ModelTier } from "@korum/private-core/model-catalog";
 import {
   pickTier,
   recordFailure,
@@ -19,7 +19,7 @@ import {
   type TierChoice,
   type TierDecision,
   type UnavailableReason,
-} from "@/lib/private/core/tier-policy";
+} from "@korum/private-core/tier-policy";
 
 type OkDecision = Extract<TierDecision, { status: "ok" }>;
 

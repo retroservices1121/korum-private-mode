@@ -4,7 +4,8 @@
  * `model-pins.generated.json` is produced when the model artifacts are
  * mirrored to the models host, and is committed verbatim: every model is pinned to an exact upstream revision, every
  * file to its byte size and SHA-256, and every kernel library to an exact
- * commit. Runtime code only ever uses these pins with the R2 base URL.
+ * commit. Runtime code only ever uses these pins with the models base URL
+ * (`MODELS_BASE_URL`, https://models.korum.to by default).
  */
 
 import pins from "./model-pins.generated.json";

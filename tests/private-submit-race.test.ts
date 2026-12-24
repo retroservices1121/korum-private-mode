@@ -1,7 +1,7 @@
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import type { LocalMessage, ThreadStore } from "@/lib/private/core/thread-schema";
+import type { LocalMessage, ThreadStore } from "@korum/private-core/thread-schema";
 import {
   PrivateChatController,
   SAVE_FAILED_KEPT_MESSAGE,

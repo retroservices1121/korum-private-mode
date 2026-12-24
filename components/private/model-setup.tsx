@@ -2,10 +2,10 @@
 
 import { Download, HardDrive, Loader2, X } from "lucide-react";
 
-import { BetaBadge, SAFARI_BETA_TEXT } from "@/components/private/private-badges";
+import { BetaBadge, ModelLicenseNotice, SAFARI_BETA_TEXT } from "@/components/private/private-badges";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { LocalRuntimeErrorKind } from "@/lib/private/core/local-provider";
+import type { LocalRuntimeErrorKind } from "@korum/private-core/local-provider";
 import {
   artifactFor,
   formatBytes,
@@ -13,7 +13,8 @@ import {
   TIER_ORDER,
   tierTitle,
   type ModelTier,
-} from "@/lib/private/core/model-catalog";
+} from "@korum/private-core/model-catalog";
+import { displayNoticeFor } from "@korum/private-core/model-licenses";
 
 export const SAFARI_STORAGE_NOTICE =
   "Safari may delete Private Mode data, including your private chats and the downloaded model, if you don't visit this site for 7 days. Add KORUM to the Dock or export chats you want to keep.";
@@ -153,33 +154,47 @@ export function ModelSetup(props: SetupProps) {
         {[...TIER_ORDER].reverse().map((tier) => {
           const entry = modelForTier(tier);
           const allowed = props.selectable.includes(tier);
+          // The license notice ("Built with Llama") is a link, so it sits beside the
+          // option, outside the <label>: not part of the radio's accessible name and
+          // not a competing click target. The radio points at it with aria-describedby.
+          const noticeId = displayNoticeFor(entry) ? `tier-${tier}-license-notice` : undefined;
           return (
-            <label
+            <div
               key={tier}
-              className="has-[:checked]:border-foreground/40 flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-3 text-sm has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50"
+              data-tier-option={tier}
+              className="has-[:checked]:border-foreground/40 has-[:checked]:bg-muted/40 rounded-lg border text-sm"
             >
-              <span className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="tier"
-                  checked={props.tier === tier}
-                  disabled={!allowed}
-                  onChange={() => props.onChooseTier(tier)}
-                />
-                <span>
-                  <span className={cn("font-medium", entry.qualityNote && "text-amber-700 dark:text-amber-300")}>
-                    {tierTitle(tier)}
-                  </span>{" "}
-                  · {entry.displayName}
-                  {tier === props.recommended && (
-                    <span className="text-muted-foreground"> · Recommended for this device</span>
-                  )}
+              <label className="flex cursor-pointer items-start justify-between gap-3 px-3 py-2.5 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
+                <span className="flex min-w-0 items-start gap-2.5">
+                  <input
+                    type="radio"
+                    name="tier"
+                    className="mt-1 shrink-0"
+                    checked={props.tier === tier}
+                    disabled={!allowed}
+                    aria-describedby={noticeId}
+                    onChange={() => props.onChooseTier(tier)}
+                  />
+                  <span className="min-w-0">
+                    <span className={cn("block font-medium", entry.qualityNote && "text-amber-700 dark:text-amber-300")}>
+                      {tierTitle(tier)}
+                    </span>
+                    <span className="text-muted-foreground block text-xs leading-5">
+                      {entry.displayName}
+                      {tier === props.recommended && <> · Recommended for this device</>}
+                    </span>
+                  </span>
                 </span>
-              </span>
-              <span className="text-muted-foreground text-xs">
-                {formatBytes(artifactFor(entry, props.shaderF16).downloadBytes)}
-              </span>
-            </label>
+                <span className="text-muted-foreground mt-0.5 shrink-0 text-xs tabular-nums">
+                  {formatBytes(artifactFor(entry, props.shaderF16).downloadBytes)}
+                </span>
+              </label>
+              {noticeId && (
+                <div className="-mt-1.5 pr-3 pb-2.5 pl-9">
+                  <ModelLicenseNotice model={entry} id={noticeId} />
+                </div>
+              )}
+            </div>
           );
         })}
       </fieldset>

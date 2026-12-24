@@ -19,8 +19,8 @@ import type {
   LocalModelDescriptor,
   LocalProvider,
   LocalStreamRequest,
-} from "@/lib/private/core/local-provider";
-import { LocalRuntimeError } from "@/lib/private/core/local-provider";
+} from "@korum/private-core/local-provider";
+import { LocalRuntimeError } from "@korum/private-core/local-provider";
 
 import { isSafariUA } from "./browser";
 

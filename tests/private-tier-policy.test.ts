@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { CapabilityReport } from "@/lib/private/core/local-provider";
+import type { CapabilityReport } from "@korum/private-core/local-provider";
 import { isMobileUA } from "@/lib/private/web/browser";
 import { probeCapability } from "@/lib/private/web/capability-probe";
 import {
@@ -12,7 +12,7 @@ import {
   clearFailures,
   type FailureHistory,
   type TierPrefs,
-} from "@/lib/private/core/tier-policy";
+} from "@korum/private-core/tier-policy";
 
 const GB = 1e9;
 const NOW = 1_800_000_000_000;

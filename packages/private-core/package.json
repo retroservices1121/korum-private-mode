@@ -1,0 +1,15 @@
+{
+  "name": "@korum/private-core",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Portable Private Mode core: model catalog and pins, tier and provider policy, thread schema and export, context budget. No React, Next, DOM, network or Node built-ins.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./model-pins.generated.json": "./src/model-pins.generated.json",
+    "./gguf-pins.generated.json": "./src/gguf-pins.generated.json",
+    "./private-headers.mjs": "./src/private-headers.mjs",
+    "./*": "./src/*.ts"
+  }
+}

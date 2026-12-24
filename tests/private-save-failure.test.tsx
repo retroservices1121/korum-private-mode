@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { Composer, type ComposerHandle } from "@/components/chat/composer";
-import type { ThreadStore } from "@/lib/private/core/thread-schema";
+import type { ThreadStore } from "@korum/private-core/thread-schema";
 import { PrivateChatController, SAVE_FAILED_MESSAGE } from "@/lib/private/web/private-chat-controller";
 import { submitPrivateMessage } from "@/lib/private/web/submit";
 import { IndexedDBThreadStore } from "@/lib/private/web/thread-store";

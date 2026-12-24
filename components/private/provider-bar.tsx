@@ -2,8 +2,9 @@
 
 import { Cpu, Loader2 } from "lucide-react";
 
-import { BUILTIN_MODEL, builtinUsable } from "@/lib/private/core/provider-policy";
-import { tierTitle } from "@/lib/private/core/model-catalog";
+import { ModelLicenseNotice } from "@/components/private/private-badges";
+import { BUILTIN_MODEL, builtinUsable } from "@korum/private-core/provider-policy";
+import { tierTitle } from "@korum/private-core/model-catalog";
 import { chatModelName, type EngineState } from "@/lib/private/web/engine-manager";
 
 /**
@@ -35,12 +36,19 @@ export function ProviderBar({
     </button>
   );
 
+  // A license notice ("Built with Llama") sits beside the offer that names the
+  // WebLLM model, never beside the built-in model's name. While the WebLLM
+  // model is active, the composer footnote carries it.
+  const offerNotice =
+    webllm && webllm.kind !== "unavailable" ? <ModelLicenseNotice model={webllm.decision.model} /> : null;
+
   if (webllm?.kind === "setup" && webllm.phase === "loading") {
     const percent = Math.round((webllm.progress?.fraction ?? 0) * 100);
     action = (
       <span className="flex items-center gap-1.5" role="status">
         <Loader2 className="size-3 animate-spin" aria-hidden />
         {webllm.cached ? "Loading" : "Downloading"} {webllm.decision.model.displayName} · {percent}%
+        {offerNotice}
         {!state.upgradeOpen && (
           <button type="button" className="underline underline-offset-2" onClick={onOpenUpgrade}>
             Details
@@ -53,15 +61,21 @@ export function ProviderBar({
       <span className="flex items-center gap-1.5">
         {webllm.decision.model.displayName} is ready.{" "}
         {button(`Switch to ${webllm.decision.model.displayName}`, onUseWebLLM)}
+        {offerNotice}
       </span>
     );
   } else if (active === "webllm") {
     action = button(`Use ${builtinModel.modelName} instead`, onUseBuiltin);
   } else if (webllm?.kind === "setup" && !state.upgradeOpen) {
     action =
-      webllm.cached === true
-        ? button(`Switch to ${tierTitle(webllm.decision.tier)} (on this device)`, onUseWebLLM)
-        : button("Better quality…", onOpenUpgrade);
+      webllm.cached === true ? (
+        <span className="flex items-center gap-1.5">
+          {button(`Switch to ${tierTitle(webllm.decision.tier)} (on this device)`, onUseWebLLM)}
+          {offerNotice}
+        </span>
+      ) : (
+        button("Better quality…", onOpenUpgrade)
+      );
   }
 
   return (

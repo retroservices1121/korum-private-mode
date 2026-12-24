@@ -15,7 +15,7 @@ import {
   type LocalThread,
   type ProfileKey,
   type ThreadStore,
-} from "@/lib/private/core/thread-schema";
+} from "@korum/private-core/thread-schema";
 
 export const DB_NAME = "korum-private";
 export const DB_VERSION = 1;

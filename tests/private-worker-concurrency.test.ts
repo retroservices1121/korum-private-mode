@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { MODEL_CATALOG } from "@/lib/private/core/model-catalog";
+import { MODEL_CATALOG } from "@korum/private-core/model-catalog";
 const state = vi.hoisted(() => ({ reload: vi.fn(), remove: vi.fn(), prepare: vi.fn(), guard: vi.fn() }));
 vi.mock("@mlc-ai/web-llm", () => ({
   IntegrityError: class extends Error {},

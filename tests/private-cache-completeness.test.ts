@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { artifactFor, modelForTier } from "@/lib/private/core/model-catalog";
+import { artifactFor, modelForTier } from "@korum/private-core/model-catalog";
 import {
   missingArtifacts,
   resolvedModelBase,
   WEBLLM_CACHES,
   type CacheStorageLike,
 } from "@/lib/private/web/cache-completeness";
+import { legacyModelsUrl } from "@korum/private-core/models-host";
 
 /** A partly evicted model is NOT cached, so the user must approve a download. */
 
@@ -71,5 +72,33 @@ describe("model cache completeness", () => {
       },
     };
     expect(await missingArtifacts(artifact, true, broken)).toEqual(["config", "tokenizer", "wasm"]);
+  });
+
+  it("counts entries stored under the previous host's cache key as present", async () => {
+    const legacyOnly = Object.fromEntries(
+      Object.entries(FULL).map(([name, urls]) => [name, urls.map((u) => legacyModelsUrl(u)!)]),
+    );
+    expect(await missingArtifacts(artifact, true, storage(legacyOnly))).toEqual([]);
+    const partly = { ...legacyOnly, [WEBLLM_CACHES.wasm]: [] };
+    expect(await missingArtifacts(artifact, true, storage(partly))).toEqual(["wasm"]);
+  });
+
+  it("rechecks the current key when a concurrent tab migrates between lookups", async () => {
+    // Every entry starts under the legacy key; the first current-key lookup per URL
+    // misses, then another tab migrates (current written, legacy deleted).
+    const seen = new Set<string>();
+    const racing: CacheStorageLike = {
+      has: async () => true,
+      open: async () => ({
+        match: async (url) => {
+          if (legacyModelsUrl(url) !== null) {
+            if (!seen.has(url)) { seen.add(url); return undefined; }
+            return new Response("x");
+          }
+          return undefined; // legacy key already deleted by the migrating tab
+        },
+      }),
+    };
+    expect(await missingArtifacts(artifact, true, racing)).toEqual([]);
   });
 });

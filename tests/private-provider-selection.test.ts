@@ -7,9 +7,9 @@ import {
   type LoadProgress,
   type LocalModelDescriptor,
   type ModelDescriptorBase,
-} from "@/lib/private/core/local-provider";
-import { planProvider, type BuiltinStatus } from "@/lib/private/core/provider-policy";
-import { pickTier } from "@/lib/private/core/tier-policy";
+} from "@korum/private-core/local-provider";
+import { planProvider, type BuiltinStatus } from "@korum/private-core/provider-policy";
+import { pickTier } from "@korum/private-core/tier-policy";
 import { chatModelName, isUnavailable, PrivateEngineManager } from "@/lib/private/web/engine-manager";
 import type { PrivatePrefs } from "@/lib/private/web/prefs";
 import { BuiltinPromptApiProvider, detectBuiltin } from "@/lib/private/web/prompt-api";

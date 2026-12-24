@@ -3,11 +3,8 @@
  * and the worker protocol. Types only: no runtime code, no network.
  */
 
-export type ChatRole = "system" | "user" | "assistant";
+// Defined in the portable Private Mode core (@korum/private-core) so the core
+// stays self-contained; re-exported here unchanged for existing imports.
+import type { AIFinishReason, AIMessage, ChatRole } from "@korum/private-core/ai-types";
 
-export interface AIMessage {
-  role: ChatRole;
-  content: string;
-}
-
-export type AIFinishReason = "stop" | "length" | "content_filter" | "error" | "unknown";
+export type { AIFinishReason, AIMessage, ChatRole };

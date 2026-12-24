@@ -15,12 +15,12 @@ import {
   type ModelRecord,
 } from "@mlc-ai/web-llm";
 
-import type { LocalRuntimeErrorKind } from "@/lib/private/core/local-provider";
-import type { WebLLMArtifact } from "@/lib/private/core/model-catalog";
+import type { LocalRuntimeErrorKind } from "@korum/private-core/local-provider";
+import type { WebLLMArtifact } from "@korum/private-core/model-catalog";
 
 import { recordModelUrl } from "./cache-completeness";
-import { engineArtifacts } from "../core/model-pins";
-import { MODELS_BASE_URL } from "../core/models-host";
+import { engineArtifacts } from "@korum/private-core/model-pins";
+import { MODELS_BASE_URL } from "@korum/private-core/models-host";
 import { artifactAccess } from "./artifact-integrity";
 import type { WorkerRequest, WorkerResponse } from "./worker-protocol";
 

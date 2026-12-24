@@ -3,26 +3,54 @@ Copyright 2026 Mobi Media, Inc.
 
 This product includes software developed by Mobi Media, Inc. (https://korum.to).
 
+This file lists third-party notices for Korum Private Mode, which runs AI
+models on the user's own device. The same list, with links, is shown in
+the app at /private/licenses.
+
 
 Third-party model weights (not part of this distribution)
 ---------------------------------------------------------
 
 This repository contains no model weights. At runtime the app downloads
-pre-quantized MLC builds of the models below (from mlc-ai on Hugging Face,
+pre-quantized MLC builds of the models below (made by the MLC project,
 https://huggingface.co/mlc-ai, with WebGPU model libraries from
-https://github.com/mlc-ai/binary-mlc-llm-libs), mirrored on Korum's
-Cloudflare R2 bucket. The weights are NOT licensed under Apache-2.0 by
-Mobi Media, Inc.; they remain under their own licenses.
+https://github.com/mlc-ai/binary-mlc-llm-libs), mirrored on Korum's models
+host (https://models.korum.to, a Cloudflare R2 bucket). The model weights
+are NOT licensed under Apache-2.0 by Mobi Media, Inc.; they remain under
+their own licenses.
 
 Llama 3.2 (Llama-3.2-3B-Instruct)
-  Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.
   Built with Llama.
+  Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.
+  Use of Llama 3.2 must comply with the Llama 3.2 Acceptable Use Policy
+  (https://www.llama.com/llama3_2/use-policy/), which the Llama 3.2
+  Community License incorporates by reference.
+  Korum serves the MLC 4-bit quantized builds (q4f16_1, q4f32_1) by mlc-ai.
   A copy of the Llama 3.2 Community License Agreement and the Llama 3.2
   Acceptable Use Policy is included in third_party/llama-3.2/.
 
 Qwen3 (Qwen3-8B, Qwen3-4B, Qwen3-1.7B, Qwen3-0.6B)
-  Developed by the Qwen team (Alibaba Cloud) and licensed under the
-  Apache License, Version 2.0.
+  Copyright 2024 Alibaba Cloud. Developed by the Qwen team.
+  Licensed under the Apache License, Version 2.0
+  (https://huggingface.co/Qwen/Qwen3-8B/blob/main/LICENSE).
+  Korum serves MLC 4-bit quantized conversions (q4f16_1, q4f32_1) by
+  mlc-ai, which are modified from the original weights (quantized and
+  converted to the MLC format). See third_party/qwen3/.
 
-@mlc-ai/web-llm
+Built-in browser models (Gemini Nano in Chrome, Microsoft Edge's built-in model)
+  Provided by the browser vendor under the browser's own terms. Korum does
+  not distribute them. Use of Gemini Nano is subject to Google's Generative
+  AI Prohibited Use Policy
+  (https://policies.google.com/terms/generative-ai/use-policy).
+
+
+Third-party software
+--------------------
+
+@mlc-ai/web-llm and MLC LLM
+  Copyright the WebLLM / MLC LLM contributors.
   Licensed under the Apache License, Version 2.0.
+
+WebGPU model libraries
+  Prebuilt WebGPU model libraries from github.com/mlc-ai/binary-mlc-llm-libs,
+  compiled with MLC LLM.

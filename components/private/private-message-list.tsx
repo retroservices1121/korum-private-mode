@@ -3,8 +3,8 @@
 import { OnDeviceBadge } from "@/components/private/private-badges";
 import { PrivateMarkdown } from "@/components/private/private-markdown";
 import { PrivateMessageActions } from "@/components/private/private-message-actions";
-import { findCatalogModel } from "@/lib/private/core/model-catalog";
-import type { LocalMessage } from "@/lib/private/core/thread-schema";
+import { findCatalogModel } from "@korum/private-core/model-catalog";
+import type { LocalMessage } from "@korum/private-core/thread-schema";
 import { cn } from "@/lib/utils";
 
 export function PrivateMessageList({

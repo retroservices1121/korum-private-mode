@@ -1,7 +1,7 @@
 import { MonitorX } from "lucide-react";
 
-import { BUILTIN_MODEL, type BuiltinStatus } from "@/lib/private/core/provider-policy";
-import type { UnavailableReason } from "@/lib/private/core/tier-policy";
+import { BUILTIN_MODEL, type BuiltinStatus } from "@korum/private-core/provider-policy";
+import type { UnavailableReason } from "@korum/private-core/tier-policy";
 
 /** Copy for the unavailable state. Exported for tests. */
 export const UNAVAILABLE_HEADLINE = "Private Mode isn't available in this browser on this device.";

@@ -1,8 +1,8 @@
 import type { APIResponse, Page, Response } from "@playwright/test";
 
-import { privateHeaders } from "../lib/private/core/private-headers.mjs";
+import { privateHeaders } from "@korum/private-core/private-headers.mjs";
 import { expect, test, UNAVAILABLE_HEADLINE } from "./support/fixtures";
-import { R2_ORIGIN } from "./support/network";
+import { MODELS_ORIGIN } from "./support/network";
 
 /**
  * Private Mode CSP, cold offline reload, and the e2e-mock hook's absence from normal bundles. CSP and offline run on
@@ -11,7 +11,7 @@ import { R2_ORIGIN } from "./support/network";
  * came from the worker (`response.fromServiceWorker()`).
  */
 
-const EXPECTED = privateHeaders(R2_ORIGIN, false);
+const EXPECTED = privateHeaders(MODELS_ORIGIN, false);
 
 function expectPrivateHeaders(headers: Record<string, string>) {
   for (const { key, value } of EXPECTED) expect(headers[key.toLowerCase()], key).toBe(value);
@@ -70,12 +70,24 @@ test.describe("Public access to Private Mode routes", () => {
 });
 
 test.describe("Private Mode response headers", () => {
+  test("/private/licenses is static, carries the exact private CSP and loads no off-origin script", async ({
+    request,
+  }) => {
+    const res = await request.get("/private/licenses", { maxRedirects: 0 });
+    expect(res.status()).toBe(200);
+    expect(res.headers()["location"]).toBeUndefined();
+    expectPrivateHeaders(res.headers());
+    const body = await res.text();
+    expect(body).toContain("Built with Llama");
+    expect(body).not.toMatch(/<script[^>]+src="https?:\/\//i);
+  });
+
   test("/private carries the exact private CSP; /private/ and / redirect to it", async ({
     request,
     page,
   }) => {
     const csp = EXPECTED.find((h) => h.key === "Content-Security-Policy")!.value;
-    expect(csp).toContain(`connect-src 'self' ${R2_ORIGIN}`);
+    expect(csp).toContain(`connect-src 'self' ${MODELS_ORIGIN}`);
     for (const directive of ["img-src 'none'", "media-src 'none'", "frame-src 'none'"]) expect(csp).toContain(directive);
 
     const direct = await request.get("/private", { maxRedirects: 0 });

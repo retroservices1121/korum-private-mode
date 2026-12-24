@@ -1,0 +1,23 @@
+{
+  // Standalone check for the portable core: no DOM lib, no JSX, no app alias.
+  // `node` types supply `process.env` (inlined at build time by the bundler)
+  // plus the web-standard globals the core uses (URL, TextEncoder,
+  // AbortSignal, crypto) without the DOM lib. tests/private-boundary.test.ts
+  // forbids any Node built-in import and any `process` use other than that
+  // one env read.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["es2022"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "allowJs": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.mjs", "src/**/*.json"]
+}

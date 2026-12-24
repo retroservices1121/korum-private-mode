@@ -5,7 +5,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { LocalModelDescriptor } from "@/lib/private/core/local-provider";
+import type { LocalModelDescriptor } from "@korum/private-core/local-provider";
 import { enableLabel } from "@/components/private/builtin-setup";
 import { UPGRADE_HEADING } from "@/components/private/model-setup";
 import { UNAVAILABLE_HEADLINE } from "@/components/private/unavailable-state";
@@ -301,7 +301,9 @@ describe("/private with the browser's built-in model", () => {
     expect(container.querySelector('[data-unavailable="webllm"]')!.textContent).toContain("does not offer WebGPU");
     expect(textarea().disabled).toBe(true);
     expect(fake.state.createCalls).toEqual([]);
-    expect(container.querySelectorAll("a[href]")).toHaveLength(0);
+    const links = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    // The only link is the static licenses page under /private, which makes no requests.
+    expect(links.every((href) => href === "/private/licenses")).toBe(true);
     expect(trap.requests).toEqual([]);
   });
 

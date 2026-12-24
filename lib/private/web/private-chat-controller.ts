@@ -10,15 +10,15 @@
 
 import type { AIMessage } from "@/lib/ai/types";
 import { deriveTitle } from "@/lib/chat/title";
-import { localBudget, tooLongMessage } from "@/lib/private/core/context-budget";
+import { localBudget, tooLongMessage } from "@korum/private-core/context-budget";
 import {
   LocalRuntimeError,
   type ModelDescriptorBase,
   type LocalProvider,
   type LocalRuntimeId,
-} from "@/lib/private/core/local-provider";
-import { ThinkFilter } from "@/lib/private/core/think-filter";
-import { threadToJSON, threadToMarkdown, exportFileName } from "@/lib/private/core/thread-export";
+} from "@korum/private-core/local-provider";
+import { ThinkFilter } from "@korum/private-core/think-filter";
+import { threadToJSON, threadToMarkdown, exportFileName } from "@korum/private-core/thread-export";
 import {
   SCHEMA_VERSION,
   ulid,
@@ -26,7 +26,7 @@ import {
   type LocalThread,
   type ProfileKey,
   type ThreadStore,
-} from "@/lib/private/core/thread-schema";
+} from "@korum/private-core/thread-schema";
 
 export const PRIVATE_SYSTEM_PROMPT = [
   "You are KORUM's private assistant, running entirely on the user's own device.",

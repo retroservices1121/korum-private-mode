@@ -8,8 +8,8 @@
  */
 
 import type { AIMessage } from "@/lib/ai/types";
-import type { LocalRuntimeErrorKind } from "@/lib/private/core/local-provider";
-import type { WebLLMArtifact } from "@/lib/private/core/model-catalog";
+import type { LocalRuntimeErrorKind } from "@korum/private-core/local-provider";
+import type { WebLLMArtifact } from "@korum/private-core/model-catalog";
 
 export type WorkerRequest =
   | { id: number; type: "load"; artifact: WebLLMArtifact; disableThinking: boolean; allowDownload: boolean }
