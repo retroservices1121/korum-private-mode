@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { modelsOrigin } from "./lib/private/core/models-host";
+import { modelsOrigin } from "@korum/private-core/models-host";
 import type { NextConfig } from "next";
 
-import { privateHeaders } from "./lib/private/core/private-headers.mjs";
+import { privateHeaders } from "@korum/private-core/private-headers.mjs";
 
 export const PRIVATE_HEADERS = privateHeaders(modelsOrigin(), process.env.NODE_ENV === "development");
 
@@ -23,6 +23,8 @@ if (e2eMockProvider && (distDir === ".next" || process.env.KORUM_DEPLOY === "1")
 const nextConfig: NextConfig = {
   generateBuildId: async () => privateBuildId,
   distDir,
+  // The portable Private Mode core ships TypeScript source from the workspace.
+  transpilePackages: ["@korum/private-core"],
   // A mock build keeps its own type includes, so Next never rewrites tsconfig.json for it.
   ...(e2eMockProvider ? { typescript: { tsconfigPath: "tsconfig.e2e-mock.json" } } : {}),
   env: {

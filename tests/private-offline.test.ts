@@ -14,7 +14,7 @@ describe("offline shell policy", () => {
     expect(route("/_next/static/chunks/worker.js")).toBe("static");
   });
   it("never handles API, models, other pages or request bodies", () => {
-    for (const path of ["/api/anything", "/v1/models/model/params.bin", "https://models.test/v1/model", "/other-page", "/private-other"]) {
+    for (const path of ["/api/anything", "/v1/models/model/params.bin", "https://models.test/v1/model", "/other-page", "/private-other", "/private/licenses"]) {
       expect(route(path, "navigate")).toBe("ignore");
     }
     expect(route("/private", "navigate", "POST")).toBe("ignore");

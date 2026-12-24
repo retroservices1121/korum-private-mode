@@ -6,8 +6,8 @@ import { readFile, readdir, mkdir, writeFile, copyFile } from "node:fs/promises"
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { privateHeaders } from "../lib/private/core/private-headers.mjs";
-import { modelsOrigin } from "../lib/private/core/models-host.ts";
+import { privateHeaders } from "@korum/private-core/private-headers.mjs";
+import { modelsOrigin } from "@korum/private-core/models-host";
 
 export async function buildPrivateOffline(root = process.cwd()) {
   // A mock-engine e2e build lives in its own distDir; it never publishes an offline shell.

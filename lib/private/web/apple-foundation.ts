@@ -14,7 +14,7 @@
  * present: a page script could define it, so its mere presence proves nothing.
  */
 
-import type { ModelDescriptorBase } from "@/lib/private/core/local-provider";
+import type { ModelDescriptorBase } from "@korum/private-core/local-provider";
 
 export interface AppleFoundationBridge {
   postMessage(message: unknown): void;

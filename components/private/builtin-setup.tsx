@@ -3,13 +3,13 @@
 import { Cpu, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import type { LocalRuntimeErrorKind } from "@/lib/private/core/local-provider";
+import type { LocalRuntimeErrorKind } from "@korum/private-core/local-provider";
 import {
   BUILTIN_MODEL,
   BUILTIN_PRIVACY_COPY,
   type BuiltinModelKey,
   type BuiltinVendor,
-} from "@/lib/private/core/provider-policy";
+} from "@korum/private-core/provider-policy";
 
 export function enableLabel(vendor: BuiltinVendor): string {
   return `Enable — ${BUILTIN_MODEL[vendor].browser} downloads it once`;

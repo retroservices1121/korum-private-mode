@@ -2,12 +2,12 @@ import { gunzipSync } from "node:zlib";
 
 import type { BrowserContext, Request, Route } from "@playwright/test";
 
-import { DEFAULT_MODELS_BASE_URL } from "../../lib/private/core/models-host";
+import { DEFAULT_MODELS_BASE_URL } from "@korum/private-core/models-host";
 
-export const R2_ORIGIN = new URL(DEFAULT_MODELS_BASE_URL).origin;
+export const MODELS_ORIGIN = new URL(DEFAULT_MODELS_BASE_URL).origin;
 
-/** "self": this app's origin; "r2": the models host; "other": any third party. */
-export type RequestKind = "self" | "r2" | "other";
+/** "self": this app's origin; "models": the models host; "other": any third party. */
+export type RequestKind = "self" | "models" | "other";
 
 export interface RecordedRequest {
   url: string;
@@ -33,7 +33,7 @@ export function classify(url: string, selfOrigin: string): RequestKind {
   }
   if (parsed.protocol === "data:" || parsed.protocol === "blob:") return "self";
   if (parsed.origin === selfOrigin) return "self";
-  if (parsed.origin === R2_ORIGIN) return "r2";
+  if (parsed.origin === MODELS_ORIGIN) return "models";
   return "other";
 }
 
@@ -60,7 +60,7 @@ export function decodeBody(url: string, raw: Buffer | null): string | null {
 
 /** Local stand-ins: nothing ever leaves the machine. */
 async function stub(route: Route, kind: RequestKind) {
-  if (kind === "r2") return route.fulfill({ status: 404, body: "" });
+  if (kind === "models") return route.fulfill({ status: 404, body: "" });
   return route.abort("blockedbyclient");
 }
 

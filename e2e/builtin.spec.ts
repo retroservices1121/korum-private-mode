@@ -60,7 +60,7 @@ test.describe("Private Mode on the browser's built-in model (normal build)", () 
     expect(api, guard.describe(api).join("\n")).toEqual([]);
     expect(await guard.containing(canary)).toEqual([]);
     // The built-in path never started the WebLLM worker or touched R2.
-    expect(all.filter((r) => r.kind === "r2")).toEqual([]);
+    expect(all.filter((r) => r.kind === "models")).toEqual([]);
     const stats = await page.evaluate(() => window.__fakeLM);
     expect(stats?.prompts).toBe(1);
   });

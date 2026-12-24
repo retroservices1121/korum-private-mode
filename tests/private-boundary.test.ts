@@ -7,8 +7,11 @@ import { describe, expect, it } from "vitest";
 /**
  * Static, TRANSITIVE import boundaries for Private Mode.
  *
- *  1. Portable core (`lib/private/core/**`): no React, Next, DOM or network,
- *     and nothing outside the core except type-only `lib/ai/types`.
+ *  1. Portable core (`packages/private-core/**`, imported as
+ *     `@korum/private-core/*`): no React, Next, DOM, network or Node
+ *     built-ins, no `@/` app alias, and no package at all. The package
+ *     manifest declares no runtime dependencies. The only `process` use is
+ *     the build-inlined models-host env read.
  *  2. Everything reachable from the app (`app/**`, `components/**`, `lib/**`)
  *     may import only an explicit allowlist of packages (UI, Markdown, the
  *     on-device engine). Any analytics, error-reporting, auth, database or
@@ -22,6 +25,9 @@ import { describe, expect, it } from "vitest";
  */
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
+const CORE_PACKAGE = "@korum/private-core";
+const CORE_DIR = "packages/private-core";
+const CORE_SRC = `${CORE_DIR}/src/`;
 const EXTENSIONS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"];
 const IMPORT_PATTERN =
   /(?:import|export)\s+(?:type\s+)?(?:[^"'`;]*?\s+from\s+)?["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)|new URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url/g;
@@ -48,6 +54,9 @@ function isFile(candidate: string) {
 function resolveImport(specifier: string, importer: string): string | null {
   let base: string;
   if (specifier.startsWith("@/")) base = path.join(ROOT, specifier.slice(2));
+  // Mirrors the package's `exports` ("./*" -> "./src/*.ts", plus explicit .mjs/.json
+  // entries) so the graph follows workspace imports into the core.
+  else if (specifier.startsWith(`${CORE_PACKAGE}/`)) base = path.join(ROOT, CORE_SRC, specifier.slice(CORE_PACKAGE.length + 1));
   else if (specifier.startsWith(".")) base = path.resolve(path.dirname(importer), specifier);
   else return null;
   for (const ext of EXTENSIONS) if (isFile(base + ext)) return base + ext;
@@ -80,7 +89,7 @@ function reachable(entries: string[]) {
     for (const { specifier } of importsOf(current)) {
       const resolved = resolveImport(specifier, current);
       if (!resolved) {
-        if (!specifier.startsWith(".") && !specifier.startsWith("@/")) {
+        if (!specifier.startsWith(".") && !specifier.startsWith("@/") && !specifier.startsWith(`${CORE_PACKAGE}/`)) {
           if (!external.has(specifier)) external.set(specifier, current);
         }
         continue;
@@ -110,28 +119,51 @@ async function files(patterns: string[]): Promise<string[]> {
 const rel = (file: string) => path.relative(ROOT, file).split(path.sep).join("/");
 
 describe("portable core boundary", async () => {
-  const core = await files(["lib/private/core/**/*.{ts,tsx}"]);
+  const core = await files([`${CORE_DIR}/**/*.{ts,tsx,mts,cts,js,mjs,cjs,jsx}`]);
+  const sources = core.filter((file) => !rel(file).startsWith(`${CORE_DIR}/node_modules/`));
 
   it("finds the core modules", () => {
-    expect(core.map(rel).sort()).toEqual(
+    expect(sources.map(rel).sort()).toEqual(
       expect.arrayContaining([
-        "lib/private/core/local-provider.ts",
-        "lib/private/core/model-catalog.ts",
-        "lib/private/core/thread-schema.ts",
-        "lib/private/core/tier-policy.ts",
+        `${CORE_SRC}ai-types.ts`,
+        `${CORE_SRC}local-provider.ts`,
+        `${CORE_SRC}model-catalog.ts`,
+        `${CORE_SRC}thread-schema.ts`,
+        `${CORE_SRC}tier-policy.ts`,
+        `${CORE_SRC}private-headers.mjs`,
+        `${CORE_SRC}model-licenses.ts`,
       ]),
     );
   });
 
-  it("imports only the core and type-only lib/ai/types", () => {
+  it("is a private workspace package with no runtime dependencies", () => {
+    const manifest = JSON.parse(read(path.join(ROOT, CORE_DIR, "package.json")));
+    expect(manifest.name).toBe(CORE_PACKAGE);
+    expect(manifest.private).toBe(true);
+    for (const field of ["dependencies", "peerDependencies", "optionalDependencies"]) {
+      expect(manifest[field], field).toBeUndefined();
+    }
+    const rootManifest = JSON.parse(read(path.join(ROOT, "package.json")));
+    expect(rootManifest.workspaces).toEqual(expect.arrayContaining(["packages/*"]));
+  });
+
+  it("imports only the core's own files: no app alias, no package at all", () => {
     const violations: string[] = [];
-    for (const file of core) {
+    for (const file of sources) {
       for (const edge of importsOf(file)) {
+        if (edge.specifier.startsWith("@/")) {
+          violations.push(`${rel(file)} imports app alias ${edge.specifier}`);
+          continue;
+        }
+        if (edge.specifier.startsWith(`${CORE_PACKAGE}/`)) {
+          // Inside the package, siblings are imported relatively.
+          violations.push(`${rel(file)} imports itself by package name: ${edge.specifier}`);
+          continue;
+        }
         const resolved = resolveImport(edge.specifier, file);
         if (resolved) {
           const target = rel(resolved);
-          if (target.startsWith("lib/private/core/")) continue;
-          if (target === "lib/ai/types.ts" && edge.typeOnly) continue;
+          if (target.startsWith(CORE_SRC)) continue;
           violations.push(`${rel(file)} imports ${target}${edge.typeOnly ? " (type)" : ""}`);
         } else {
           violations.push(`${rel(file)} imports package ${edge.specifier}`);
@@ -141,16 +173,53 @@ describe("portable core boundary", async () => {
     expect(violations, violations.join("\n")).toEqual([]);
   });
 
-  it("references no DOM, storage, React, Next or network globals", () => {
+  it("references no DOM, storage, React, Next, Node or network globals", () => {
     const forbidden =
-      /\b(window|document|navigator|indexedDB|localStorage|sessionStorage|fetch|XMLHttpRequest|WebSocket|EventSource|React|useState|useEffect)\b|["']use client["']|from\s+["'](react|react-dom|next)(\/[^"']*)?["']/;
-    const violations = core
+      /\b(window|document|navigator|indexedDB|localStorage|sessionStorage|fetch|XMLHttpRequest|WebSocket|EventSource|React|useState|useEffect|__dirname|__filename|Buffer)\b|\brequire\s*\(|["']use (client|server)["']|from\s+["'](react|react-dom|react-native|next|expo|node:[^"']*|server-only|client-only)(\/[^"']*)?["']/;
+    const violations = sources
       .map((file) => {
         const match = stripComments(read(file)).match(forbidden);
         return match ? `${rel(file)}: ${match[0]}` : null;
       })
       .filter(Boolean);
     expect(violations, violations.join("\n")).toEqual([]);
+  });
+
+  it("uses `process` only for the build-inlined models base URL in models-host", () => {
+    // Bundlers inline this exact literal at build time; any other `process`
+    // access (cwd, argv, other env vars, a destructured env) would be Node-only.
+    const ALLOWED = { file: `${CORE_SRC}models-host.ts`, use: "process.env.NEXT_PUBLIC_KORUM_MODELS_BASE_URL" };
+    const violations: string[] = [];
+    for (const file of sources) {
+      let source = stripComments(read(file));
+      if (rel(file) === ALLOWED.file) {
+        expect(source, `${ALLOWED.file} should still read ${ALLOWED.use}`).toContain(ALLOWED.use);
+        source = source.replace(new RegExp(`${ALLOWED.use.replaceAll(".", "\\.")}(?![\\w$])`, "g"), "");
+      }
+      for (const match of source.matchAll(/\bprocess\b.{0,40}/g)) violations.push(`${rel(file)}: ${match[0]}`);
+    }
+    expect(violations, violations.join("\n")).toEqual([]);
+  });
+
+  it("the web app's lib/ai/types takes the shared chat types from the core, not the reverse", () => {
+    const types = importsOf(path.join(ROOT, "lib/ai/types.ts"));
+    expect(types).toContainEqual({ specifier: `${CORE_PACKAGE}/ai-types`, typeOnly: true });
+  });
+
+  it("no consumer still imports the old lib/private/core path", async () => {
+    const consumers = await files([
+      "app/**/*.{ts,tsx,mjs}",
+      "components/**/*.{ts,tsx,mjs}",
+      "lib/**/*.{ts,tsx,mjs}",
+      "tests/**/*.{ts,tsx,mjs}",
+      "e2e/**/*.{ts,tsx,mjs}",
+      "scripts/**/*.{ts,mjs,js}",
+      "next.config.ts",
+    ]);
+    const violations = consumers
+      .filter((file) => importsOf(file).some(({ specifier }) => /(^|\/)lib\/private\/core(\/|$)|^(\.\.\/)+core(\/|$)/.test(specifier)))
+      .map(rel);
+    expect(violations).toEqual([]);
   });
 });
 
@@ -178,19 +247,28 @@ const ALLOWED_PACKAGES = [
 ];
 
 describe("the app reaches nothing but local code and allowlisted packages", async () => {
-  const roots = await files(["app/**/*.{ts,tsx}", "components/**/*.{ts,tsx}", "lib/**/*.{ts,tsx}"]);
+  const roots = await files([
+    "app/**/*.{ts,tsx}",
+    "components/**/*.{ts,tsx}",
+    "lib/**/*.{ts,tsx}",
+    `${CORE_SRC}**/*.{ts,tsx,mjs}`,
+  ]);
   const graph = reachable(roots);
   const reached = graph.files.map(rel);
 
-  it("covers the app root, the private UI, the engine worker and the shared composer", () => {
+  it("covers the app root, the private UI, the licenses page, the engine worker, the core and the shared composer", () => {
     expect(reached).toEqual(
       expect.arrayContaining([
         "app/layout.tsx",
         "app/private/page.tsx",
+        "app/private/licenses/page.tsx",
         "components/private/private-app.tsx",
         "lib/private/web/webllm-worker.ts",
         "lib/private/web/private-chat-controller.ts",
         "lib/private/web/provider-factory.ts",
+        `${CORE_SRC}local-provider.ts`,
+        `${CORE_SRC}model-catalog.ts`,
+        `${CORE_SRC}model-licenses.ts`,
         "components/chat/composer.tsx",
       ]),
     );

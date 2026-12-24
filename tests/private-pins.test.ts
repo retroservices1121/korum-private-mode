@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { findCatalogModel, MODEL_CATALOG } from "@/lib/private/core/model-catalog";
-import { MODEL_PINS, pinnedLib, pinnedModel } from "@/lib/private/core/model-pins";
+import { findCatalogModel, MODEL_CATALOG } from "@korum/private-core/model-catalog";
+import { MODEL_PINS, pinnedLib, pinnedModel } from "@korum/private-core/model-pins";
 
 const LIB_COMMIT = "146ed9cd4b4062e967b017fd2291f7106b50599f";
 

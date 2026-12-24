@@ -12,10 +12,10 @@ import {
   type LocalProvider,
   type LocalStreamRequest,
   type LoadProgress,
-} from "@/lib/private/core/local-provider";
-import { findCatalogModel } from "@/lib/private/core/model-catalog";
-import { engineArtifacts } from "@/lib/private/core/model-pins";
-import { MODELS_BASE_URL } from "@/lib/private/core/models-host";
+} from "@korum/private-core/local-provider";
+import { findCatalogModel } from "@korum/private-core/model-catalog";
+import { engineArtifacts } from "@korum/private-core/model-pins";
+import { MODELS_BASE_URL, legacyModelsUrl } from "@korum/private-core/models-host";
 
 import { probeCapability } from "./capability-probe";
 import type { WorkerRequest, WorkerResponse } from "./worker-protocol";
@@ -124,8 +124,15 @@ export class WebLLMLocalProvider implements LocalProvider {
   async isCached(model: LocalModelDescriptor): Promise<boolean> {
     // Cache Storage is shared with the worker. Check presence without opening
     // empty caches or loading its bundle. The worker still verifies bytes on load.
+    // An entry under the previous host's key counts as present: the worker
+    // migrates it locally after the pin check, without fetching that host.
     try {
       for (const pin of engineArtifacts(model.artifact.modelId, MODELS_BASE_URL)) {
+        if (await caches.match(pin.url, { cacheName: pin.cache })) continue;
+        const legacy = legacyModelsUrl(pin.url);
+        if (!legacy) return false;
+        if (await caches.match(legacy, { cacheName: pin.cache })) continue;
+        // A concurrent migration may have moved it to pin.url between lookups.
         if (!await caches.match(pin.url, { cacheName: pin.cache })) return false;
       }
       return true;

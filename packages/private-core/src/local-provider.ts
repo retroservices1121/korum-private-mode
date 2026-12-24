@@ -4,12 +4,11 @@
  * Each runtime implements LocalProvider. The platform shell handles runtime
  * selection and access to platform APIs.
  *
- * Nothing in lib/private/core may touch React, Next, the DOM, fetch, storage
- * globals or Node built-ins. Enforced by tests/private-boundary.test.ts.
+ * Nothing in packages/private-core may touch React, Next, the DOM, fetch,
+ * storage globals or Node built-ins. Enforced by tests/private-boundary.test.ts.
  */
 
-import type { AIFinishReason, AIMessage } from "@/lib/ai/types";
-
+import type { AIFinishReason, AIMessage } from "./ai-types";
 import type { ModelTier, WebLLMArtifact } from "./model-catalog";
 
 /**

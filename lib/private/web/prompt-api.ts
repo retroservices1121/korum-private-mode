@@ -29,14 +29,14 @@ import {
   type LocalProvider,
   type LocalStreamRequest,
   type LoadProgress,
-} from "@/lib/private/core/local-provider";
+} from "@korum/private-core/local-provider";
 import {
   BUILTIN_LANGUAGES,
   BUILTIN_MODEL,
   type BuiltinModelDescriptor,
   type BuiltinStatus,
   type BuiltinVendor,
-} from "@/lib/private/core/provider-policy";
+} from "@korum/private-core/provider-policy";
 
 // ------------------------------------------------------------ minimal types
 // Hand-written subset of the Prompt API, instead of @types/dom-chromium-ai.

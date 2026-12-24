@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { recordFailure } from "@/lib/private/core/tier-policy";
+import { recordFailure } from "@korum/private-core/tier-policy";
 import { recoverFromCapacityFailure } from "@/lib/private/web/engine-recovery";
 
 import { CAPABLE_REPORT } from "./helpers/mock-local-provider";

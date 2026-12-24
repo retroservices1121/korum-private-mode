@@ -17,8 +17,8 @@
  * Playwright suite.
  */
 
-import type { CapabilityReport, LocalProvider } from "@/lib/private/core/local-provider";
-import type { BuiltinVendor } from "@/lib/private/core/provider-policy";
+import type { CapabilityReport, LocalProvider } from "@korum/private-core/local-provider";
+import type { BuiltinVendor } from "@korum/private-core/provider-policy";
 
 import { probeCapability } from "./capability-probe";
 import { BuiltinPromptApiProvider } from "./prompt-api";

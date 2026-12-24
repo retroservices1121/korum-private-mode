@@ -3,10 +3,10 @@
  * choice, failure memory and the device id. No content is ever written here.
  */
 
-import { TIER_ORDER, type ModelTier } from "@/lib/private/core/model-catalog";
-import type { ProviderPreference } from "@/lib/private/core/provider-policy";
-import { ulid } from "@/lib/private/core/thread-schema";
-import type { FailureHistory, TierChoice } from "@/lib/private/core/tier-policy";
+import { TIER_ORDER, type ModelTier } from "@korum/private-core/model-catalog";
+import type { ProviderPreference } from "@korum/private-core/provider-policy";
+import { ulid } from "@korum/private-core/thread-schema";
+import type { FailureHistory, TierChoice } from "@korum/private-core/tier-policy";
 
 const KEY = "korum-private-prefs";
 

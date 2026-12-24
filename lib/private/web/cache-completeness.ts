@@ -11,7 +11,8 @@
  * This helper checks presence only. artifact-integrity.ts verifies engine-read bytes against the SHA-256 pins.
  */
 
-import type { WebLLMArtifact } from "@/lib/private/core/model-catalog";
+import type { WebLLMArtifact } from "@korum/private-core/model-catalog";
+import { legacyModelsUrl } from "@korum/private-core/models-host";
 
 export interface CacheLike {
   match(request: string): Promise<unknown>;
@@ -52,7 +53,14 @@ export async function missingArtifacts(
   const present = async (cacheName: string, url: string) => {
     try {
       if (!(await storage.has(cacheName))) return false;
-      return (await (await storage.open(cacheName)).match(url)) !== undefined;
+      const cache = await storage.open(cacheName);
+      if ((await cache.match(url)) !== undefined) return true;
+      // Presence under the previous host's cache key (migrated on load, never fetched).
+      const legacy = legacyModelsUrl(url);
+      if (legacy === null) return false;
+      if ((await cache.match(legacy)) !== undefined) return true;
+      // A concurrent migration may have moved it to `url` between lookups.
+      return (await cache.match(url)) !== undefined;
     } catch {
       return false;
     }

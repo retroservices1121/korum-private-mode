@@ -8,7 +8,7 @@
  * it never truncates silently.
  */
 
-import type { AIMessage } from "@/lib/ai/types";
+import type { AIMessage } from "./ai-types";
 
 /** Per-message chat-template overhead (role markers, separators). Generous on purpose. */
 export const TEMPLATE_TOKENS_PER_MESSAGE = 12;

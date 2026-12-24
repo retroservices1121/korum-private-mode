@@ -6,6 +6,21 @@ browser. Inference runs on your device, and your prompts and replies stay there.
 
 This repository contains the Private Mode client and runtime only.
 
+## Layout
+
+- `app/private/page.tsx`: the `/private` page. `app/private/licenses/page.tsx`
+  is the third-party licenses page. `app/layout.tsx` is the only root layout.
+- `components/private/`: the Private Mode UI.
+- `lib/private/web/`: the browser shell (engines, storage, offline worker).
+- `packages/private-core/`: the portable core, a private npm workspace package
+  imported as `@korum/private-core/<module>`. It holds the model catalog and
+  pins, tier and provider policy, the thread schema and export, the context
+  budget, the response headers and the model license metadata. It has no
+  runtime dependencies and uses no React, Next, DOM, network or Node
+  built-ins, so it can be reused outside the web app. It also carries GGUF
+  pins (`gguf-pins.ts`) for native llama.cpp runtimes; the web app does not
+  use them.
+
 ## Built-in models
 
 Private Mode defaults to the browser's built-in model when it can run. Desktop
@@ -31,7 +46,7 @@ the built-in model. You can switch when the tier is ready. Private Mode reuses
 complete cached downloads and remembers your provider and tier choices. If the
 built-in model is unavailable, you can still choose a WebLLM tier.
 
-The catalog is in `lib/private/core/model-catalog.ts`. Every tier comes in two
+The catalog is in `packages/private-core/src/model-catalog.ts`. Every tier comes in two
 builds: `q4f16_1` for GPUs that support `shader-f16`, and `q4f32_1` for GPUs
 that don't. The app picks the right build automatically.
 
@@ -50,7 +65,7 @@ mode is turned off.
 
 ### How a tier is selected
 
-The selection logic is `pickTier` in `lib/private/core/tier-policy.ts`. It is a
+The selection logic is `pickTier` in `packages/private-core/src/tier-policy.ts`. It is a
 pure function with table tests in `tests/private-tier-policy.test.ts`.
 
 1. **Floor.** If WebGPU is missing, there is no adapter, the only adapter is a
@@ -100,7 +115,7 @@ Each guarantee below lists where the code enforces it and which tests check
 it.
 
 - **On-device inference.** All engines implement `LocalProvider`
-  (`lib/private/core/local-provider.ts`). The browser built-in model uses
+  (`packages/private-core/src/local-provider.ts`). The browser built-in model uses
   the Prompt API without sending requests from the page. Google documents
   Gemini Nano's offline behavior in Chrome.
 
@@ -115,7 +130,7 @@ it.
   calls during send, stream, stop, regenerate, copy, export and thread management.
 - **No cloud fallback.** If neither on-device option can run, the app shows
   an unavailable state (`components/private/unavailable-state.tsx`). See
-  `lib/private/core/provider-policy.ts` and
+  `packages/private-core/src/provider-policy.ts` and
   `tests/private-unavailable.test.tsx`. In `e2e/privacy.spec.ts`, a production
   build without a GPU shows this state. The test checks observed traffic for
   cross-origin requests and calls to a server API.
@@ -130,14 +145,14 @@ it.
   - WebLLM model files are stored in Cache Storage. The browser manages its
     own built-in model.
   - Provider and tier choices and failure history are stored in `localStorage`.
-  - Export to JSON or Markdown writes a local file (`lib/private/core/thread-export.ts`)
+  - Export to JSON or Markdown writes a local file (`packages/private-core/src/thread-export.ts`)
     and uploads nothing.
   - The app asks for `navigator.storage.persist()` when a WebLLM download starts,
     when a WebLLM model is ready, and when the first chat is saved
     (`lib/private/web/storage-persistence.ts`). If storage isn't protected, it
     suggests exporting your chats.
 - **Hash-pinned WebLLM models.**
-  - `lib/private/core/model-pins.generated.json` pins every model file to an
+  - `packages/private-core/src/model-pins.generated.json` pins every model file to an
     exact upstream revision, byte size and SHA-256. Each WebGPU kernel library
     is pinned to an exact commit, size and SHA-256.
   - `lib/private/web/artifact-integrity.ts` checks the size and hash of every
@@ -146,8 +161,8 @@ it.
   - The engine can't read unpinned URLs, and it can't add to the cache itself.
   - Downloads use `credentials: "omit"` and `redirect: "error"`.
   - Tests: `tests/private-integrity.test.ts`, `tests/private-cache-completeness.test.ts`.
-- **Strict CSP.** `lib/private/core/private-headers.mjs` sets the headers for
-  `/private` and the direct `/private-offline/` shell URLs:
+- **Strict CSP.** `packages/private-core/src/private-headers.mjs` sets the headers for
+  `/private`, `/private/licenses` and the direct `/private-offline/` shell URLs:
   - `connect-src` allows only `'self'` and the models origin.
   - `img-src`, `media-src`, `frame-src` and `object-src` are `'none'`.
   - `frame-ancestors`, `form-action` and `base-uri` are `'none'`.
@@ -166,7 +181,7 @@ it.
 **Limits:**
 
 - The first page load needs network access, and so does each model download.
-- The WebLLM models host (Cloudflare R2 by default) sees WebLLM download
+- The WebLLM models host (`models.korum.to` by default) sees WebLLM download
   requests, including your IP address and which model files you fetch. Your
   browser manages built-in model downloads separately.
 - You have to trust your browser, its WebGPU implementation and your GPU
@@ -195,7 +210,7 @@ Open <http://localhost:3000/private>. The root path `/` redirects there.
 ## Test
 
 ```sh
-npm run typecheck   # next typegen && tsc --noEmit
+npm run typecheck   # next typegen, tsc --noEmit, and tsc for packages/private-core
 npm test            # Vitest unit/integration tests (happy-dom, fake-indexeddb)
 npm run lint        # ESLint
 npm run build       # next build + offline-shell postbuild
@@ -232,11 +247,19 @@ Tailwind's default system sans-serif and monospace stacks.
 
 ## Model hosting and CORS
 
-By default, models are fetched from
-`https://pub-26cf84f7e330452fb4b2b8bc10a3c55b.r2.dev`
-(`lib/private/core/models-host.ts`). This is Korum's R2 mirror of the pinned
-files. Automatic model and artifact downloads at runtime do not contact Hugging
-Face or GitHub. Clicking a link in a reply is the user's own navigation.
+By default, models are fetched from `https://models.korum.to`
+(`packages/private-core/src/models-host.ts`). This is Korum's mirror of the
+pinned files, a custom domain on a Cloudflare R2 bucket. Automatic model and
+artifact downloads at runtime do not contact Hugging Face or GitHub. Clicking a
+link in a reply is the user's own navigation.
+
+Earlier versions downloaded from the bucket's public r2.dev URL
+(`https://pub-26cf84f7e330452fb4b2b8bc10a3c55b.r2.dev`). The app never fetches
+that URL any more, and it is not in the CSP. Because Cache Storage keys are
+full URLs, files downloaded from it are still found under the old key: they
+pass the same size and SHA-256 pin check, then move to the current key
+locally (`lib/private/web/artifact-integrity.ts`), so nothing is downloaded
+again.
 
 Korum's current R2 bucket CORS configuration allows `https://korum.to`,
 `https://www.korum.to` and `http://localhost:3000`. That allowlist may change.
@@ -244,7 +267,7 @@ Korum's current R2 bucket CORS configuration allows `https://korum.to`,
 If you self-host on any other origin, you need your own mirror:
 
 1. Serve the **identical** files, so they match the SHA-256 pins in
-   `lib/private/core/model-pins.generated.json`.
+   `packages/private-core/src/model-pins.generated.json`.
 2. Allow your origin in the mirror's CORS policy.
 3. Set the URL at build time. It must be `https`, or `localhost`, and it is
    also added to the CSP `connect-src`.
@@ -269,14 +292,26 @@ The mirror must use the key layout from `keyLayout` in the pins file:
 ## Extending
 
 Add a runtime ID and model descriptor in
-`lib/private/core/local-provider.ts`, implement `LocalProvider`, and integrate
+`packages/private-core/src/local-provider.ts`, implement `LocalProvider`, and integrate
 the provider in `lib/private/web/provider-factory.ts`. Provider selection lives
-in `lib/private/core/provider-policy.ts` and lifecycle management in
-`lib/private/web/engine-manager.ts`. Keep `lib/private/core/` free of React,
-Next, DOM, `fetch` and storage APIs. `tests/private-boundary.test.ts` enforces
-this.
+in `packages/private-core/src/provider-policy.ts` and lifecycle management in
+`lib/private/web/engine-manager.ts`. Keep `packages/private-core/` free of React,
+Next, DOM, `fetch`, storage APIs, Node built-ins and package imports.
+`tests/private-boundary.test.ts` enforces this, and
+`tsc -p packages/private-core/tsconfig.json` (part of `npm run typecheck`)
+checks the package without the DOM library.
 
 ## Licenses
+
+The app shows third-party licenses and notices at `/private/licenses`
+(`app/private/licenses/page.tsx`): the model licenses and required notices,
+"Built with Llama", the Llama 3.2 Acceptable Use Policy, the MLC builds Korum
+serves, WebLLM and the built-in browser models. It is a static page with
+links only, under the same CSP as `/private`. Its content comes from
+`packages/private-core/src/model-licenses.ts`, which maps every catalog model
+to a license entry (`tests/private-licenses.test.tsx` fails if one is
+missing). The model picker and provider bar show "Built with Llama" next to
+the Llama option, and the composer shows it while Llama is answering.
 
 The code in this repository is licensed under the **Apache License 2.0**,
 Copyright 2026 Mobi Media, Inc. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
@@ -288,7 +323,9 @@ relicensed by this project. Each model keeps its own license:
   provide them under their own terms. This repository does not distribute them.
 - **Qwen3-8B, Qwen3-4B, Qwen3-1.7B, Qwen3-0.6B:** Apache License 2.0, by the Qwen team
   (Alibaba Cloud). Each model card lists `license: apache-2.0` and ships an
-  Apache-2.0 LICENSE.
+  Apache-2.0 LICENSE. A copy of the license and notice is in
+  [`third_party/qwen3/`](third_party/qwen3/). Korum serves MLC 4-bit
+  conversions, which are modified from the original weights.
   - <https://huggingface.co/Qwen/Qwen3-8B>
   - <https://huggingface.co/Qwen/Qwen3-4B>
   - <https://huggingface.co/Qwen/Qwen3-1.7B>

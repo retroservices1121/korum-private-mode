@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 
-import { estimateTokens, localBudget } from "@/lib/private/core/context-budget";
+import { estimateTokens, localBudget } from "@korum/private-core/context-budget";
 import {
   CATALOG_VERSION,
   formatBytes,
@@ -11,8 +11,8 @@ import {
   TIER_LABEL,
   TIER_ORDER,
   tierTitle,
-} from "@/lib/private/core/model-catalog";
-import { stripThinking, ThinkFilter } from "@/lib/private/core/think-filter";
+} from "@korum/private-core/model-catalog";
+import { stripThinking, ThinkFilter } from "@korum/private-core/think-filter";
 
 describe("localBudget", () => {
   const base = { system: "sys", contextWindowTokens: 4096, maxOutputTokens: 1024 };
@@ -132,6 +132,6 @@ describe("model catalog matches WebLLM 0.2.88 prebuilt records", () => {
       contextWindowTokens: 4096,
     });
     expect(formatBytes(mini.webllm.f16.downloadBytes)).toBe("358 MB");
-    expect(CATALOG_VERSION).toBe("2026-11-21.1");
+    expect(CATALOG_VERSION).toBe("2026-11-23.1");
   });
 });

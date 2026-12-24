@@ -47,7 +47,7 @@ export function Composer({
   disabled?: boolean;
   submitDisabled?: boolean;
   placeholder?: string;
-  footnote?: string;
+  footnote?: React.ReactNode;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [value, setValue] = useState("");

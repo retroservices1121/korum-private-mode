@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Composer, type ComposerHandle } from "@/components/chat/composer";
 import { BuiltinSetup } from "@/components/private/builtin-setup";
 import { ModelSetup } from "@/components/private/model-setup";
-import { BetaBadge, PrivateChip, SAFARI_BETA_TEXT } from "@/components/private/private-badges";
+import { BetaBadge, PrivateChip, PrivateFootnote, SAFARI_BETA_TEXT } from "@/components/private/private-badges";
 import { PrivateMessageList } from "@/components/private/private-message-list";
 import { PrivateSidebar } from "@/components/private/private-sidebar";
 import { ProviderBar } from "@/components/private/provider-bar";
@@ -15,7 +15,8 @@ import {
   BUILTIN_MODEL,
   BUILTIN_PRIVACY_COPY,
   builtinUsable,
-} from "@/lib/private/core/provider-policy";
+} from "@korum/private-core/provider-policy";
+import { LICENSES_PATH } from "@korum/private-core/model-licenses";
 import { downloadTextFile } from "@/lib/private/web/browser";
 import { StoragePersistence } from "@/lib/private/web/storage-persistence";
 import { acquireEngineLock, type EngineLock } from "@/lib/private/web/engine-lock";
@@ -352,6 +353,9 @@ function PrivateShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="border-border flex items-center justify-between gap-2 border-b px-3 py-2 md:hidden">
           <span className="text-sm font-semibold tracking-[0.18em] uppercase">Korum · Private</span>
+          <a href={LICENSES_PATH} className="text-xs underline">
+            Licenses
+          </a>
         </header>
         {shell === "running" && manager && (
           <ProviderBar
@@ -431,7 +435,7 @@ function PrivateShell({
           autoFocus
           modeSlot={<PrivateChip model={modelName} beta={safariBeta} />}
           placeholder={ready ? "Ask privately…" : "Private Mode isn't ready on this device"}
-          footnote="Runs on this device. Nothing you type here is sent to KORUM."
+          footnote={<PrivateFootnote engine={engine} running={shell === "running"} />}
         />
       </div>
     </div>

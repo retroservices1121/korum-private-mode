@@ -1,5 +1,6 @@
 /** Pinned, self-hosted Private Mode model catalog (every artifact pinned by SHA-256). */
 import { pinnedModel, pinnedLib, sriFromHex } from "./model-pins";
+import { defaultGgufArtifact, ggufArtifactsFor, type GgufArtifact } from "./gguf-pins";
 import { MODELS_BASE_URL } from "./models-host";
 
 /**
@@ -23,8 +24,12 @@ export const TIER_LABEL: Record<ModelTier, string> = {
   L: "Best",
 };
 
-/** Bumped whenever an artifact URL, revision or pin changes. */
-export const CATALOG_VERSION = "2026-11-21.1";
+/**
+ * Bumped whenever a web (WebLLM) artifact URL, revision or pin changes. The
+ * native GGUF pins are versioned separately (gguf-pins.generated.json
+ * schemaVersion plus the revision in every key), so adding them left this alone.
+ */
+export const CATALOG_VERSION = "2026-11-23.1";
 
 export interface ArtifactPins {
   /** SRI ("sha256-BASE64") of `mlc-chat-config.json`. */
@@ -42,9 +47,9 @@ export interface WebLLMArtifact {
   modelId: string;
   quantization: "q4f16_1" | "q4f32_1";
   requiresShaderF16: boolean;
-  /** Pinned R2 model base. */
+  /** Pinned model base on the models host. */
   modelUrl: string;
-  /** Pinned R2 kernel wasm. */
+  /** Pinned kernel wasm on the models host. */
   modelLibUrl: string;
   /** Immutable upstream commit. Pinned by the generated manifest. */
   revision: string | null;
@@ -69,6 +74,24 @@ export interface CatalogModel {
   /** Honest label shown next to the tier, e.g. "lower quality" for Lite. */
   qualityNote?: string;
   webllm: { f16: WebLLMArtifact; f32: WebLLMArtifact };
+  /**
+   * GGUF builds of the same logical model for native (llama.cpp) runtimes,
+   * from gguf-pins.generated.json. Absent when no GGUF is pinned (e.g. Qwen3
+   * 8B). The web app never reads this.
+   */
+  gguf?: GgufRef;
+}
+
+export interface GgufRef {
+  /** The artifact a native runtime downloads by default. */
+  default: GgufArtifact;
+  /** Every pinned artifact for this logical id, default first. */
+  artifacts: readonly GgufArtifact[];
+}
+
+function gguf(logicalId: string): GgufRef | undefined {
+  const fallback = defaultGgufArtifact(logicalId);
+  return fallback ? { default: fallback, artifacts: ggufArtifactsFor(logicalId) } : undefined;
 }
 
 const GB = 1_000_000_000;
@@ -114,6 +137,7 @@ export const MODEL_CATALOG: readonly CatalogModel[] = [
       f16: webllm("Qwen3-0.6B-q4f16_1-MLC", "q4f16_1", 1403),
       f32: webllm("Qwen3-0.6B-q4f32_1-MLC", "q4f32_1", 1925),
     },
+    gguf: gguf("local/qwen3-0.6b"),
   },
   {
     id: "local/qwen3-1.7b",
@@ -127,6 +151,7 @@ export const MODEL_CATALOG: readonly CatalogModel[] = [
       f16: webllm("Qwen3-1.7B-q4f16_1-MLC", "q4f16_1", 2037),
       f32: webllm("Qwen3-1.7B-q4f32_1-MLC", "q4f32_1", 2635),
     },
+    gguf: gguf("local/qwen3-1.7b"),
   },
   {
     id: "local/llama-3.2-3b",
@@ -139,6 +164,7 @@ export const MODEL_CATALOG: readonly CatalogModel[] = [
       f16: webllm("Llama-3.2-3B-Instruct-q4f16_1-MLC", "q4f16_1", 2264),
       f32: webllm("Llama-3.2-3B-Instruct-q4f32_1-MLC", "q4f32_1", 2952),
     },
+    gguf: gguf("local/llama-3.2-3b"),
   },
   {
     id: "local/qwen3-4b",
@@ -151,6 +177,7 @@ export const MODEL_CATALOG: readonly CatalogModel[] = [
       f16: webllm("Qwen3-4B-q4f16_1-MLC", "q4f16_1", 3432),
       f32: webllm("Qwen3-4B-q4f32_1-MLC", "q4f32_1", 4328),
     },
+    gguf: gguf("local/qwen3-4b"),
   },
   {
     id: "local/qwen3-8b",
@@ -163,6 +190,7 @@ export const MODEL_CATALOG: readonly CatalogModel[] = [
       f16: webllm("Qwen3-8B-q4f16_1-MLC", "q4f16_1", 5696),
       f32: webllm("Qwen3-8B-q4f32_1-MLC", "q4f32_1", 6853),
     },
+    gguf: gguf("local/qwen3-8b"),
   },
 ];
 

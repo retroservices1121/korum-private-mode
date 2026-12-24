@@ -5,7 +5,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { pickTier } from "@/lib/private/core/tier-policy";
+import { pickTier } from "@korum/private-core/tier-policy";
 import { probeCapability } from "@/lib/private/web/capability-probe";
 
 import { installNetworkTrap } from "./helpers/network-trap";
@@ -103,8 +103,10 @@ describe.each(CASES)("no usable WebGPU: $name", ({ gpu, reason }) => {
       textarea!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     });
 
-    // No link offers a way out to another service: the hard stop is final.
-    expect(container.querySelectorAll("a[href]")).toHaveLength(0);
+    // No link offers a way out to another service: the hard stop is final. The
+    // only link is the static licenses page under /private.
+    const links = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    expect(links.every((href) => href === "/private/licenses")).toBe(true);
 
     expect(trap.requests).toEqual([]);
   });

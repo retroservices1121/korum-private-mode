@@ -1,0 +1,18 @@
+Qwen3 (Qwen3-8B, Qwen3-4B, Qwen3-1.7B, Qwen3-0.6B)
+Copyright 2024 Alibaba Cloud. Developed by the Qwen team.
+Licensed under the Apache License, Version 2.0. LICENSE in this directory is
+a verbatim copy of the upstream Qwen3 LICENSE file
+(https://huggingface.co/Qwen/Qwen3-8B/blob/main/LICENSE; identical for
+Qwen3-4B, Qwen3-1.7B and Qwen3-0.6B).
+
+Original models:
+  https://huggingface.co/Qwen/Qwen3-8B
+  https://huggingface.co/Qwen/Qwen3-4B
+  https://huggingface.co/Qwen/Qwen3-1.7B
+  https://huggingface.co/Qwen/Qwen3-0.6B
+
+Modified files: KORUM Private Mode serves MLC 4-bit quantized conversions
+of these models (q4f16_1 and q4f32_1, made by the MLC project,
+https://huggingface.co/mlc-ai, e.g. mlc-ai/Qwen3-8B-q4f16_1-MLC), mirrored
+on KORUM's Cloudflare R2 bucket. They are modified from the original
+weights: quantized to 4 bits and converted to the MLC format.

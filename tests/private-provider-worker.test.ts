@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { engineArtifacts } from "@/lib/private/core/model-pins";
-import { MODELS_BASE_URL } from "@/lib/private/core/models-host";
-import { LocalRuntimeError } from "@/lib/private/core/local-provider";
+import { engineArtifacts } from "@korum/private-core/model-pins";
+import { LEGACY_MODELS_BASE_URL, MODELS_BASE_URL, legacyModelsUrl } from "@korum/private-core/models-host";
+import { LocalRuntimeError } from "@korum/private-core/local-provider";
 import { WebLLMLocalProvider, type WorkerLike } from "@/lib/private/web/webllm-provider";
 import type { WorkerRequest, WorkerResponse } from "@/lib/private/web/worker-protocol";
 
@@ -123,6 +123,37 @@ it("checks every pinned cache entry without spawning a WebLLM worker", async () 
     expect(await provider.isCached(model)).toBe(true);
     expect(match.mock.calls).toEqual(pins.map((pin) => [pin.url, { cacheName: pin.cache }]));
     match.mockImplementationOnce(async () => undefined);
+    // First pin missing under both the current and the previous-host key, and
+    // still missing on the recheck of the current key.
+    match.mockImplementationOnce(async () => undefined);
+    match.mockImplementationOnce(async () => undefined);
+    expect(await provider.isCached(model)).toBe(false);
+    expect(workers).toEqual([]);
+
+    // Race: another tab migrates between our lookups. current miss, legacy miss
+    // (already deleted), current recheck hit -> cached.
+    match.mockClear();
+    match.mockImplementationOnce(async () => undefined);
+    match.mockImplementationOnce(async () => undefined);
+    expect(await provider.isCached(model)).toBe(true);
+    expect(match.mock.calls.slice(0, 3)).toEqual([
+      [pins[0].url, { cacheName: pins[0].cache }],
+      [legacyModelsUrl(pins[0].url), { cacheName: pins[0].cache }],
+      [pins[0].url, { cacheName: pins[0].cache }],
+    ]);
+    expect(workers).toEqual([]);
+
+    // Upgrade from the r2.dev host: only previous-host keys are present.
+    const legacyKeys = new Set(pins.map((pin) => legacyModelsUrl(pin.url)!));
+    match.mockReset();
+    match.mockImplementation(async (url) => (legacyKeys.has(String(url)) ? new Response() : undefined));
+    expect(await provider.isCached(model)).toBe(true);
+    expect(match.mock.calls).toEqual(pins.flatMap((pin) => [
+      [pin.url, { cacheName: pin.cache }],
+      [`${LEGACY_MODELS_BASE_URL}${pin.url.slice(MODELS_BASE_URL.length)}`, { cacheName: pin.cache }],
+    ]));
+    // One artifact missing under both keys: not cached.
+    legacyKeys.delete(legacyModelsUrl(pins[pins.length - 1].url)!);
     expect(await provider.isCached(model)).toBe(false);
     expect(workers).toEqual([]);
   } finally {

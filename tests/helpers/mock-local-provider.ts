@@ -5,8 +5,8 @@ import {
   type LocalModelDescriptor,
   type LocalProvider,
   type LocalStreamRequest,
-} from "@/lib/private/core/local-provider";
-import { artifactFor, modelForTier, type ModelTier } from "@/lib/private/core/model-catalog";
+} from "@korum/private-core/local-provider";
+import { artifactFor, modelForTier, type ModelTier } from "@korum/private-core/model-catalog";
 
 export const CAPABLE_REPORT: CapabilityReport = {
   runtime: "webllm",
